@@ -128,9 +128,9 @@ void StreamServerComponent::service_client_(Client &client) {
 
   if (!this->read_request_(client) || client.disconnected)
     return;
-
+  char hex[256];
   ESP_LOGD(TAG, "Received %u bytes from %s: %s", static_cast<unsigned>(client.request_offset),
-           client.identifier.data(), format_hex(client.request.data(), client.request_offset).c_str());
+           client.identifier.data(), format_hex_pretty_to(hex, client.request.data(), client.request_offset));
 
   this->process_request_(client);
   client.request_offset = 0;
@@ -281,8 +281,9 @@ void StreamServerComponent::process_request_(Client &client) {
 
   client.response_length = 9 + data_length;
   client.response_offset = 0;
+  char hex[256];
   ESP_LOGD(TAG, "Queued response for %s: %s", client.identifier.data(),
-           format_hex(client.response.data(), client.response_length).c_str());
+           format_hex_pretty_to(hex, client.response.data(), client.response_length));
 }
 
 void StreamServerComponent::queue_exception_(Client &client, uint8_t unit, uint8_t function, uint8_t exception) {
@@ -297,9 +298,9 @@ void StreamServerComponent::queue_exception_(Client &client, uint8_t unit, uint8
   client.response[8] = exception;
   client.response_length = 9;
   client.response_offset = 0;
-
+  char hex[256];
   ESP_LOGW(TAG, "Queued Modbus exception %u for client %s: %s", exception, client.identifier.data(),
-           format_hex(client.response.data(), client.response_length).c_str());
+           format_hex_pretty_to(hex, client.response.data(), client.response_length));
 }
 
 void StreamServerComponent::cleanup_clients_() {
